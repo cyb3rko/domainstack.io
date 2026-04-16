@@ -15,13 +15,12 @@
  * - Conversation history truncation
  */
 
-import { auth } from "@domainstack/auth/server";
 import {
   MAX_CONVERSATION_MESSAGES,
   MAX_MESSAGE_LENGTH,
-  RATE_LIMIT_ANONYMOUS,
   RATE_LIMIT_AUTHENTICATED,
 } from "@domainstack/constants";
+import { SINGLE_USER_ID } from "@domainstack/constants";
 import { createLogger } from "@domainstack/logger";
 import { ipAddress } from "@vercel/functions";
 import { createUIMessageStreamResponse, type UIMessage } from "ai";
@@ -79,24 +78,11 @@ const chatRequestSchema = z.object({
  * Returns the streaming response with x-workflow-run-id header for reconnection.
  */
 export async function POST(request: Request) {
-  // Check authentication status for differentiated rate limits
-  let userId: string | null = null;
-  try {
-    const session = await auth.api.getSession({ headers: request.headers });
-    userId = session?.user?.id ?? null;
-  } catch (err) {
-    // Auth error - treat as anonymous, but log for debugging
-    logger.debug({ err }, "auth session check failed, treating as anonymous");
-  }
-
-  // Apply rate limits based on auth status
-  const rateLimitConfig = userId
-    ? RATE_LIMIT_AUTHENTICATED.chat
-    : RATE_LIMIT_ANONYMOUS.chat;
+  const userId = SINGLE_USER_ID;
 
   const rateLimit = await checkRateLimit(request, {
     name: "api:chat",
-    ...rateLimitConfig,
+    ...RATE_LIMIT_AUTHENTICATED.chat,
   });
 
   if (!rateLimit.success) {

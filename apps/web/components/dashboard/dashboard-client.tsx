@@ -1,6 +1,5 @@
 "use client";
 
-import { useSession } from "@domainstack/auth/client";
 import type { VerificationMethod } from "@domainstack/constants";
 import type { TrackedDomainWithDetails } from "@domainstack/types";
 import {
@@ -14,33 +13,19 @@ import {
   AlertDialogTitle,
 } from "@domainstack/ui/alert-dialog";
 import { Button } from "@domainstack/ui/button";
-import {
-  IconArchive,
-  IconArrowLeft,
-  IconHeartHandshake,
-} from "@tabler/icons-react";
+import { IconArchive, IconArrowLeft } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import type { Table } from "@tanstack/react-table";
-import { useSearchParams } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ArchivedDomainsList } from "@/components/dashboard/archived-domains-list";
-import { DashboardBannerDismissable } from "@/components/dashboard/dashboard-banner-dismissable";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
 import { DashboardError } from "@/components/dashboard/dashboard-error";
 import { DashboardFilters } from "@/components/dashboard/dashboard-filters";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { HealthSummary } from "@/components/dashboard/health-summary";
-import { SubscriptionEndingBanner } from "@/components/dashboard/subscription-ending-banner";
-import { UpgradeBanner } from "@/components/dashboard/upgrade-banner";
 import { DashboardProvider } from "@/context/dashboard-context";
 import { useDashboardFilters } from "@/hooks/use-dashboard-filters";
 import { useDashboardMutations } from "@/hooks/use-dashboard-mutations";
@@ -63,7 +48,6 @@ import { usePreferencesStore } from "@/lib/stores/preferences-store";
 import { useTRPC } from "@/lib/trpc/client";
 
 export function DashboardClient() {
-  const { data: session, isPending: isSessionPending } = useSession();
   const router = useRouter();
   const trpc = useTRPC();
   const {
@@ -192,9 +176,6 @@ export function DashboardClient() {
     null,
   );
 
-  // Upgrade banner - local state
-  const [showUpgradedBanner, setShowUpgradedBanner] = useState(false);
-
   const handleConfirm = useCallback(() => {
     if (!pendingAction) return;
     if (pendingAction.type === "remove") {
@@ -208,21 +189,6 @@ export function DashboardClient() {
     }
     setPendingAction(null);
   }, [pendingAction, mutations, doBulkArchive, doBulkDelete]);
-
-  // Handle ?upgraded=true query param (after nuqs adapter)
-  const searchParams = useSearchParams();
-  useEffect(() => {
-    if (searchParams?.get("upgraded") === "true") {
-      setShowUpgradedBanner(true);
-      // Clear only the `upgraded` param while preserving others (e.g., filters)
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete("upgraded");
-      const newSearch = params.toString();
-      const newUrl =
-        window.location.pathname + (newSearch ? `?${newSearch}` : "");
-      router.replace(newUrl, { scroll: false });
-    }
-  }, [router, searchParams]);
 
   const handleAddDomain = useCallback(() => {
     router.push("/dashboard/add-domain", { scroll: false });
@@ -288,8 +254,7 @@ export function DashboardClient() {
   );
 
   // Show loading until we have both query data AND session data
-  const isLoading =
-    subscriptionLoading || domainsQuery.isLoading || isSessionPending;
+  const isLoading = subscriptionLoading || domainsQuery.isLoading;
 
   const hasError = subscriptionError || domainsQuery.isError;
 
@@ -298,21 +263,7 @@ export function DashboardClient() {
     domainsQuery.refetch();
   }, [refetchSubscription, domainsQuery]);
 
-  // Redirect to login if not authenticated (must be before conditional returns)
-  // useLayoutEffect prevents flash of unauthorized content by redirecting before paint
-  const shouldRedirect = !isLoading && !session;
-  useLayoutEffect(() => {
-    if (shouldRedirect) {
-      router.replace("/login");
-    }
-  }, [shouldRedirect, router]);
-
   if (isLoading) {
-    return <DashboardSkeleton />;
-  }
-
-  if (!session) {
-    // Render skeleton while redirect is in progress
     return <DashboardSkeleton />;
   }
 
@@ -322,25 +273,7 @@ export function DashboardClient() {
 
   return (
     <div className="space-y-6">
-      <DashboardHeader userName={session?.user?.name ?? ""} />
-
-      {/* Pro upgrade success banner */}
-      {showUpgradedBanner && (
-        <DashboardBannerDismissable
-          variant="success"
-          icon={IconHeartHandshake}
-          title="Welcome to Pro!"
-          description={`You now have access to track up to ${subscription?.planQuota} domains. Thank you for upgrading!`}
-          dismissible
-          onDismiss={() => setShowUpgradedBanner(false)}
-        />
-      )}
-
-      {/* Subscription ending banner for users who canceled */}
-      <SubscriptionEndingBanner />
-
-      {/* Upgrade prompt when free user is near or at limit */}
-      <UpgradeBanner />
+      <DashboardHeader />
 
       <DashboardProvider
         onVerify={handleVerify}

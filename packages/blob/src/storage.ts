@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { createLogger } from "@domainstack/logger";
-import { vercelBlobProvider } from "./providers/vercel";
+import { localBlobProvider } from "./providers/local";
 import type { BlobProvider, PutBlobResult } from "./types";
 
 const logger = createLogger({ source: "blob/storage" });
@@ -128,7 +128,7 @@ export async function storeBlob(
     filename: providedFilename,
     extraParts = [],
     cacheControlMaxAge,
-    provider = vercelBlobProvider,
+    provider = localBlobProvider,
   } = options;
 
   let contentType = providedCt;

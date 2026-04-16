@@ -1,6 +1,5 @@
 "use client";
 
-import { analytics } from "@domainstack/analytics/client";
 import { Spinner } from "@domainstack/ui/spinner";
 import { cn } from "@domainstack/ui/utils";
 import {
@@ -649,14 +648,6 @@ function MapControls({
           };
           const message = messages[error.code] ?? "Unable to get your location";
           toast.error(message);
-
-          // Track non-permission errors (permission denied is expected user behavior)
-          if (error.code !== 1) {
-            analytics.trackException(new Error(message), {
-              context: "geolocation",
-              code: error.code,
-            });
-          }
         },
       );
     }

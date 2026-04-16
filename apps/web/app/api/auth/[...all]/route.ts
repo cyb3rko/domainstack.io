@@ -1,3 +1,9 @@
-import { auth, toNextJsHandler } from "@domainstack/auth/server";
+import { NextResponse } from "next/server";
 
-export const { GET, POST } = toNextJsHandler(auth.handler);
+export function GET() {
+  return NextResponse.json({ error: "Auth disabled" }, { status: 404 });
+}
+
+export function POST() {
+  return NextResponse.json({ error: "Auth disabled" }, { status: 404 });
+}

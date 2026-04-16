@@ -1,20 +1,13 @@
 "use client";
 
-import { analytics } from "@domainstack/analytics/client";
 import NextError from "next/error";
-import { useEffect } from "react";
 
 export default function GlobalError({
-  error,
   reset: _reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    analytics.trackException(error);
-  }, [error]);
-
   return (
     // global-error must include html and body tags
     <html lang="en">

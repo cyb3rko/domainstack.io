@@ -22,17 +22,6 @@ export const withLogging = t.middleware(async ({ path, type, next }) => {
   // Track slow requests (>5s threshold) in PostHog
   if (durationMs > 5000) {
     procedureLogger.info({ durationMs }, "slow request");
-
-    try {
-      const { analytics } = await import("@domainstack/analytics/server");
-      void analytics.track("trpc_slow_request", {
-        path,
-        type,
-        durationMs,
-      });
-    } catch {
-      // Analytics import failed - don't crash the request
-    }
   }
 
   return result;

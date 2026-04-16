@@ -8,11 +8,7 @@
  * network issues or Vercel Function timeouts.
  */
 
-import { auth } from "@domainstack/auth/server";
-import {
-  RATE_LIMIT_ANONYMOUS,
-  RATE_LIMIT_AUTHENTICATED,
-} from "@domainstack/constants";
+import { RATE_LIMIT_AUTHENTICATED } from "@domainstack/constants";
 import { createLogger } from "@domainstack/logger";
 import { createUIMessageStreamResponse } from "ai";
 import { type NextRequest, NextResponse } from "next/server";
@@ -31,24 +27,9 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ runId: string }> },
 ) {
-  // Check authentication status for differentiated rate limits
-  let isAuthenticated = false;
-  try {
-    const session = await auth.api.getSession({ headers: request.headers });
-    isAuthenticated = !!session?.user?.id;
-  } catch (err) {
-    // Auth error - treat as anonymous, but log for debugging
-    logger.debug({ err }, "auth session check failed, treating as anonymous");
-  }
-
-  // Apply rate limits based on auth status
-  const rateLimitConfig = isAuthenticated
-    ? RATE_LIMIT_AUTHENTICATED.stream
-    : RATE_LIMIT_ANONYMOUS.stream;
-
   const rateLimit = await checkRateLimit(request, {
     name: "api:chat-stream",
-    ...rateLimitConfig,
+    ...RATE_LIMIT_AUTHENTICATED.stream,
   });
 
   if (!rateLimit.success) {

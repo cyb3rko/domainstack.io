@@ -34,7 +34,7 @@ const redis = getRedis();
 
 // Validate required env vars
 if (!process.env.BETTER_AUTH_SECRET) {
-  throw new Error("BETTER_AUTH_SECRET is required");
+  //throw new Error("BETTER_AUTH_SECRET is required");
 }
 
 // Polar is optional, but webhook secret is required if Polar is enabled
@@ -100,9 +100,9 @@ const { providers: socialProviders, enabledProviders } = buildOAuthProviders({
 
 // Ensure at least one OAuth provider is configured
 if (enabledProviders.length === 0) {
-  throw new Error(
-    "At least one OAuth provider must be configured (GitHub, GitLab, Google, or Vercel)",
-  );
+  //throw new Error(
+  //  "At least one OAuth provider must be configured (GitHub, GitLab, Google, or Vercel)",
+  //);
 }
 
 // Use VERCEL_ENV to determine Polar environment (not NODE_ENV, which is "production" on preview deployments too)

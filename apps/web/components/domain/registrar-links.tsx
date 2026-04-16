@@ -1,4 +1,3 @@
-import { useAnalytics } from "@domainstack/analytics/client";
 import { Button } from "@domainstack/ui/button";
 import { Skeleton } from "@domainstack/ui/skeleton";
 import {
@@ -106,7 +105,6 @@ export function RegistrarLinks({
   className?: string;
 }) {
   const trpc = useTRPC();
-  const analytics = useAnalytics();
 
   // Suspense handles loading state; data is guaranteed defined
   const { data } = useSuspenseQuery({
@@ -148,12 +146,6 @@ export function RegistrarLinks({
                   target="_blank"
                   rel="noopener"
                   aria-label={`Register this domain with ${config.name}`}
-                  onClick={() =>
-                    analytics.track("registrar_referral_clicked", {
-                      domain,
-                      provider: providerPricing.provider,
-                    })
-                  }
                 >
                   <Tooltip>
                     <TooltipTrigger

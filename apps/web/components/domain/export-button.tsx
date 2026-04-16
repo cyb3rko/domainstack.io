@@ -1,6 +1,5 @@
 "use client";
 
-import { analytics } from "@domainstack/analytics/client";
 import { Button } from "@domainstack/ui/button";
 import {
   Tooltip,
@@ -67,8 +66,6 @@ export function ExportButton({
   }, [queryClient]);
 
   const handleExport = useCallback(() => {
-    analytics.track("export_json_clicked", { domain });
-
     try {
       const exportData: Record<string, unknown> = {};
       for (const key of Object.keys(queryKeys)) {

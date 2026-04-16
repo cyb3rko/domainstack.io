@@ -1,6 +1,5 @@
 "use client";
 
-import { analytics } from "@domainstack/analytics/client";
 import { Spinner } from "@domainstack/ui/spinner";
 import { cn } from "@domainstack/ui/utils";
 import { IconCircleX, IconShieldExclamation } from "@tabler/icons-react";
@@ -151,19 +150,13 @@ export function useScreenshot({
       if (data.status === "completed") {
         setScreenshotData(data.data);
         queryClient.setQueryData(screenshotQueryKey, data.data);
-        analytics.track("screenshot_loaded_from_cache", { domain });
       } else if (data.status === "running") {
         setRunId(data.runId);
-        analytics.track("screenshot_requested", { domain });
       } else if (data.status === "rate_limited") {
         const retryAt = Date.now() + data.retryAfter * 1000;
         setRateLimitedUntil(retryAt);
         toast.error("Too many requests", {
           description: `Please wait ${data.retryAfter} second${data.retryAfter !== 1 ? "s" : ""} before trying again.`,
-        });
-        analytics.track("screenshot_rate_limited", {
-          domain,
-          retryAfter: data.retryAfter,
         });
 
         if (retryTimeoutRef.current) {
@@ -174,9 +167,6 @@ export function useScreenshot({
           setRateLimitedUntil(null);
         }, data.retryAfter * 1000);
       }
-    },
-    onError: (error) => {
-      analytics.trackException(error, { domain });
     },
   });
 
@@ -215,7 +205,6 @@ export function useScreenshot({
     if (statusQuery.data.status === "completed") {
       setScreenshotData(statusQuery.data.data);
       queryClient.setQueryData(screenshotQueryKey, statusQuery.data.data);
-      analytics.track("screenshot_loaded_from_api", { domain });
       setRunId(null);
     } else if (statusQuery.data.status === "rate_limited") {
       toast.error("Too many requests", {

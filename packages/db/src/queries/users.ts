@@ -1,6 +1,11 @@
+import {
+  SINGLE_USER_EMAIL,
+  SINGLE_USER_ID,
+  SINGLE_USER_NAME,
+} from "@domainstack/constants";
 import { eq, type InferSelectModel } from "drizzle-orm";
 import { db } from "../client";
-import { accounts, users } from "../schema";
+import { accounts, userSubscriptions, users } from "../schema";
 
 export type UserData = Pick<
   InferSelectModel<typeof users>,
@@ -70,4 +75,21 @@ export async function getLinkedAccounts(
     .where(eq(accounts.userId, userId));
 
   return linkedAccounts;
+}
+
+export async function ensureSingleUser(): Promise<void> {
+  await db
+    .insert(users)
+    .values({
+      id: SINGLE_USER_ID,
+      name: SINGLE_USER_NAME,
+      email: SINGLE_USER_EMAIL,
+      emailVerified: true,
+    })
+    .onConflictDoNothing({ target: users.id });
+
+  await db
+    .insert(userSubscriptions)
+    .values({ userId: SINGLE_USER_ID })
+    .onConflictDoNothing({ target: userSubscriptions.userId });
 }

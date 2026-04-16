@@ -1,6 +1,5 @@
 "use client";
 
-import { analytics } from "@domainstack/analytics/client";
 import { Field, FieldLabel } from "@domainstack/ui/field";
 import { Form } from "@domainstack/ui/form";
 import {
@@ -89,7 +88,6 @@ export function SearchClient({
   // Navigation helper
   const navigateToDomain = (domain: string) => {
     const target = normalizeDomainInput(domain);
-    analytics.track("search_submitted", { domain: target });
 
     const current = params?.domain
       ? normalizeDomainInput(decodeURIComponent(params.domain))
@@ -181,7 +179,6 @@ export function SearchClient({
     const normalized = normalizeDomainInput(value);
 
     if (!isValidDomain(normalized)) {
-      analytics.track("search_invalid_input", { input: value });
       toast.error("Please enter a valid domain.", {
         icon: <IconCircleX className="size-4" />,
         position: "bottom-center",

@@ -28,15 +28,13 @@ export function TrackDomainButton({
   domain,
   enabled = true,
 }: TrackDomainButtonProps) {
-  const { data: session, isPending: isSessionPending } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const trpc = useTRPC();
 
-  // Only query tracked domains when user is authenticated (read-only, no mutations needed)
-  const isAuthenticated = !!session?.user;
   const { data: trackedDomains, isLoading: isLoadingDomains } = useQuery({
     ...trpc.tracking.listDomains.queryOptions({ includeArchived: false }),
-    enabled: isAuthenticated,
+    enabled,
   });
 
   // Find if this domain is already tracked
@@ -76,7 +74,7 @@ export function TrackDomainButton({
   // Show loading state during SSR, initial hydration, while data is loading,
   // or while the button is disabled (e.g., waiting for registration confirmation)
   // This ensures consistent rendering between server and client
-  if (isSessionPending || !enabled || (session?.user && isLoadingDomains)) {
+  if (!enabled || (session?.user && isLoadingDomains)) {
     return (
       <Button variant="outline" disabled aria-label="Track domain">
         <IconBellPlus className="sm:text-muted-foreground" aria-hidden="true" />
@@ -135,26 +133,13 @@ export function TrackDomainButton({
     <Tooltip>
       <TooltipTrigger
         render={
-          session?.user ? (
-            <Button
-              variant="outline"
-              onClick={handleButtonClick}
-              aria-label={ariaLabel}
-            >
-              {buttonContent}
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              nativeButton={false}
-              aria-label={ariaLabel}
-              render={
-                <Link href="/login" scroll={false}>
-                  {buttonContent}
-                </Link>
-              }
-            />
-          )
+          <Button
+            variant="outline"
+            onClick={handleButtonClick}
+            aria-label={ariaLabel}
+          >
+            {buttonContent}
+          </Button>
         }
       />
       <TooltipContent>

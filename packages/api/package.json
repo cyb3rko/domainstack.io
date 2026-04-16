@@ -14,8 +14,8 @@
     "format": "biome format --write"
   },
   "dependencies": {
-    "@domainstack/analytics": "workspace:*",
     "@domainstack/auth": "workspace:*",
+    "@domainstack/constants": "workspace:*",
     "@domainstack/db": "workspace:*",
     "@domainstack/logger": "workspace:*",
     "@domainstack/redis": "workspace:*",

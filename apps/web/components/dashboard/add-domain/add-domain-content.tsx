@@ -23,8 +23,6 @@ import { StepConfirmation } from "@/components/dashboard/add-domain/step-confirm
 import { StepEnterDomain } from "@/components/dashboard/add-domain/step-enter-domain";
 import { StepInstructionsError } from "@/components/dashboard/add-domain/step-instructions-error";
 import { StepVerifyOwnership } from "@/components/dashboard/add-domain/step-verify-ownership";
-import { PlanStatusCard } from "@/components/plan-status-card";
-import { UpgradeCard } from "@/components/upgrade-card";
 import { useDomainVerification } from "@/hooks/use-domain-verification";
 import { useSubscription } from "@/hooks/use-subscription";
 
@@ -51,7 +49,6 @@ export function AddDomainContent({
   // Check user subscription
   const {
     subscription,
-    isPro,
     isSubscriptionLoading,
     isSubscriptionError,
     refetchSubscription,
@@ -165,33 +162,6 @@ export function AddDomainContent({
             domain
             {subscription?.planQuota !== 1 && "s"}.
           </p>
-        </div>
-
-        <div className="space-y-4">
-          {subscription && (
-            <PlanStatusCard
-              activeCount={subscription.activeCount}
-              planQuota={subscription.planQuota}
-              isPro={isPro}
-              endsAt={subscription.endsAt}
-            />
-          )}
-
-          {isPro ? (
-            <div className="flex flex-col gap-2">
-              <p className="text-center text-muted-foreground text-sm">
-                You can archive unused domains to make room for new ones, or
-                remove domains you no longer need to track.
-              </p>
-              {onClose && (
-                <Button variant="outline" onClick={onClose} className="w-full">
-                  Close
-                </Button>
-              )}
-            </div>
-          ) : (
-            <UpgradeCard />
-          )}
         </div>
       </>
     );

@@ -105,24 +105,14 @@ export async function fetchProviderLogo(
 async function fetchIconFromSources(domain: string): Promise<IconFetchResult> {
   const sources: IconSource[] = [];
 
-  // Primary: Logo.dev API (if API key is configured)
-  const logoDevKey = process.env.LOGO_DEV_PUBLISHABLE_KEY;
-  if (logoDevKey) {
-    sources.push({
-      url: `https://img.logo.dev/${domain}?token=${logoDevKey}&size=${DEFAULT_SIZE}&format=png&fallback=404`,
-      name: "logo_dev",
-      headers: {
-        Referer: process.env.NEXT_PUBLIC_BASE_URL ?? "",
-      },
-    });
-  }
+  // Primary
+  sources.push({
+    url: `https://favicon.vemetric.com/${domain}?size=${DEFAULT_SIZE}`,
+    name: "vemetric_favicon",
+  });
 
   // Fallback to standard favicon sources
   sources.push(
-    {
-      url: `https://www.google.com/s2/favicons?domain=${domain}&sz=${DEFAULT_SIZE}`,
-      name: "google",
-    },
     {
       url: `https://icons.duckduckgo.com/ip3/${domain}.ico`,
       name: "duckduckgo",
@@ -130,11 +120,6 @@ async function fetchIconFromSources(domain: string): Promise<IconFetchResult> {
     {
       url: `https://${domain}/favicon.ico`,
       name: "direct_https",
-    },
-    {
-      url: `http://${domain}/favicon.ico`,
-      name: "direct_http",
-      allowHttp: true,
     },
   );
 

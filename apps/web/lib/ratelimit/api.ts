@@ -1,3 +1,4 @@
+import { SINGLE_USER_ID } from "@domainstack/constants";
 import { createLogger } from "@domainstack/logger";
 import {
   DEFAULT_RATE_LIMIT,
@@ -5,7 +6,7 @@ import {
   type RateLimitConfig,
   type RateLimitInfo,
 } from "@domainstack/redis/ratelimit";
-import { ipAddress, waitUntil } from "@vercel/functions";
+import { waitUntil } from "@vercel/functions";
 
 const logger = createLogger({ source: "ratelimit/api" });
 
@@ -50,23 +51,8 @@ function buildHeaders(info: RateLimitInfo): RateLimitHeaders {
  * @param request - The incoming request
  * @returns User ID, IP address, or null if neither available
  */
-async function resolveIdentifier(request: Request): Promise<string | null> {
-  // Try to get user ID from session
-  try {
-    const { auth } = await import("@domainstack/auth/server");
-    const session = await auth.api.getSession({
-      headers: request.headers,
-    });
-    if (session?.user?.id) {
-      return session.user.id;
-    }
-  } catch (err) {
-    // Auth not available or error - fall back to IP
-    logger.debug({ err }, "auth session check failed, using IP");
-  }
-
-  // Fall back to IP address
-  return ipAddress(request) ?? null;
+async function resolveIdentifier(_request: Request): Promise<string | null> {
+  return SINGLE_USER_ID;
 }
 
 /**

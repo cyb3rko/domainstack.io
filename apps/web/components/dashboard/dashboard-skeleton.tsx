@@ -9,7 +9,6 @@ export function DashboardSkeleton() {
         {/* Welcome message */}
         <div className="flex items-center gap-3">
           <Skeleton className="h-8 w-48 sm:w-56" />
-          <Skeleton className="h-5 w-12 rounded-md" />
         </div>
 
         {/* Add Domain button - top-right on mobile, far right on desktop */}
@@ -19,12 +18,6 @@ export function DashboardSkeleton() {
 
         {/* Bottom row on mobile: quota + view controls */}
         <div className="col-span-2 flex items-start justify-between gap-3 lg:col-auto lg:ml-auto lg:items-center lg:gap-4">
-          {/* Progress indicator */}
-          <div className="flex items-center gap-3 pr-1">
-            <Skeleton className="h-2 w-24 rounded-full md:w-32" />
-            <Skeleton className="h-4 w-10" />
-          </div>
-
           {/* View toggle and Calendar */}
           <div className="flex items-center gap-3">
             <Skeleton className="h-9 w-30 rounded-md lg:w-20" />

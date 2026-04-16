@@ -1,7 +1,4 @@
-import { auth } from "@domainstack/auth/server";
 import { ScrollArea } from "@domainstack/ui/scroll-area";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddDomainModalClient } from "@/components/dashboard/add-domain/add-domain-modal-client";
 import { AddDomainSkeleton } from "@/components/dashboard/add-domain/add-domain-skeleton";
@@ -18,7 +15,7 @@ export default function InterceptedAddDomainPage({
         <ScrollArea className="min-h-0 flex-1 bg-popover/10">
           <div className="min-w-0 p-5 [contain:inline-size]">
             <Suspense fallback={<AddDomainSkeleton />}>
-              <AuthorizedAddDomainContent searchParams={searchParams} />
+              <AddDomainContent searchParams={searchParams} />
             </Suspense>
           </div>
         </ScrollArea>
@@ -27,20 +24,11 @@ export default function InterceptedAddDomainPage({
   );
 }
 
-async function AuthorizedAddDomainContent({
+async function AddDomainContent({
   searchParams,
 }: {
   searchParams: Promise<{ domain?: string }>;
 }) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session?.user) {
-    redirect("/login");
-  }
-
   const { domain } = await searchParams;
-
   return <AddDomainModalClient prefillDomain={domain} />;
 }

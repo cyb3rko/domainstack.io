@@ -1,8 +1,7 @@
-import { withPostHogConfig } from "@posthog/nextjs-config";
 import type { NextConfig } from "next";
 import { withWorkflow } from "workflow/next";
 
-let nextConfig: NextConfig = {
+const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents: true,
   typescript: {
@@ -27,30 +26,6 @@ let nextConfig: NextConfig = {
     },
   },
   rewrites: async () => [
-    // Rewrite /settings to default tab without a client-side navigation flash.
-    // IMPORTANT: If the first tab ever changes, we also need to change this rewrite.
-    {
-      source: "/settings",
-      destination: "/settings/subscription",
-    },
-    {
-      source: "/dashboard/feed.ics",
-      has: [
-        {
-          type: "query",
-          key: "token",
-        },
-      ],
-      destination: "/api/calendar/user?token=:token",
-    },
-    {
-      source: "/_proxy/ingest/static/:path*",
-      destination: "https://us-assets.i.posthog.com/static/:path*",
-    },
-    {
-      source: "/_proxy/ingest/:path*",
-      destination: "https://us.i.posthog.com/:path*",
-    },
     {
       source: "/healthz",
       destination: "/api/healthz",
@@ -58,17 +33,5 @@ let nextConfig: NextConfig = {
   ],
   skipTrailingSlashRedirect: true,
 };
-
-if (process.env.POSTHOG_API_KEY && process.env.POSTHOG_ENV_ID) {
-  nextConfig = withPostHogConfig(nextConfig, {
-    personalApiKey: process.env.POSTHOG_API_KEY,
-    envId: process.env.POSTHOG_ENV_ID,
-    host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
-    logLevel: "error",
-    sourcemaps: {
-      enabled: true,
-    },
-  });
-}
 
 export default withWorkflow(nextConfig);

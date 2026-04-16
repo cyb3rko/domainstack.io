@@ -1,12 +1,7 @@
-import { Analytics } from "@vercel/analytics/next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { Providers } from "@/app/providers";
-import { ChatServer } from "@/components/chat/chat-server";
-import { CookiePromptGeofenced } from "@/components/consent/cookie-prompt-geofenced";
-import { AppFooter } from "@/components/layout/app-footer";
 import { AppHeader } from "@/components/layout/app-header";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -74,21 +69,11 @@ export default function RootLayout({
             <main id="main-content" className="flex min-h-0 flex-1 flex-col">
               {children}
             </main>
-            <AppFooter />
-
-            {/* Fixed-positioned elements that should be inside flex context for Safari */}
-            <Suspense fallback={null}>
-              <CookiePromptGeofenced />
-            </Suspense>
-            <Suspense fallback={null}>
-              <ChatServer />
-            </Suspense>
           </div>
           <Toaster />
 
           {modal}
         </Providers>
-        <Analytics />
       </body>
     </html>
   );

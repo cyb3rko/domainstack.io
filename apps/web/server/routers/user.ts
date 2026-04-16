@@ -1,4 +1,3 @@
-import { analytics } from "@domainstack/analytics/server";
 import {
   countTrackedDomainsByStatus,
   deleteCalendarFeed,
@@ -91,12 +90,6 @@ export const userRouter = createTRPCRouter({
         input,
       );
 
-      analytics.track(
-        "notification_preferences_updated",
-        { ...input },
-        ctx.user.id,
-      );
-
       return updated;
     }),
 
@@ -134,12 +127,6 @@ export const userRouter = createTRPCRouter({
         });
       }
 
-      analytics.track(
-        muted ? "domain_muted" : "domain_unmuted",
-        {},
-        ctx.user.id,
-      );
-
       return {
         id: updated.id,
         muted: updated.muted,
@@ -176,8 +163,6 @@ export const userRouter = createTRPCRouter({
   enableCalendarFeed: protectedProcedure.mutation(async ({ ctx }) => {
     const feed = await enableCalendarFeed(ctx.user.id);
 
-    analytics.track("calendar_feed_enabled", {}, ctx.user.id);
-
     return {
       feedUrl: buildCalendarFeedUrl(feed.token),
       createdAt: feed.createdAt,
@@ -198,8 +183,6 @@ export const userRouter = createTRPCRouter({
       });
     }
 
-    analytics.track("calendar_feed_disabled", {}, ctx.user.id);
-
     return { success: true };
   }),
 
@@ -216,8 +199,6 @@ export const userRouter = createTRPCRouter({
         message: "Calendar feed not found",
       });
     }
-
-    analytics.track("calendar_feed_rotated", {}, ctx.user.id);
 
     return {
       feedUrl: buildCalendarFeedUrl(feed.token),
@@ -238,8 +219,6 @@ export const userRouter = createTRPCRouter({
         message: "Calendar feed not found",
       });
     }
-
-    analytics.track("calendar_feed_deleted", {}, ctx.user.id);
 
     return { success: true };
   }),

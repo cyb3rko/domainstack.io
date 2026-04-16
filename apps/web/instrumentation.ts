@@ -16,6 +16,9 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "edge") {
     const { getWorld } = await import("workflow/runtime");
     await getWorld().start?.();
+
+    const { ensureSingleUser } = await import("@domainstack/db/queries");
+    await ensureSingleUser();
   }
 }
 

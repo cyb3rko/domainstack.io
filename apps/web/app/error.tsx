@@ -1,9 +1,7 @@
 "use client";
 
-import { analytics } from "@domainstack/analytics/client";
 import { Button } from "@domainstack/ui/button";
 import { IconRefresh } from "@tabler/icons-react";
-import { useEffect } from "react";
 import { CreateIssueButton } from "@/components/create-issue-button";
 
 export default function RootError(props: {
@@ -11,10 +9,6 @@ export default function RootError(props: {
   reset: () => void;
 }) {
   const { error, reset } = props;
-
-  useEffect(() => {
-    analytics.trackException(error, { digest: error.digest });
-  }, [error]);
 
   const isDev = process.env.NODE_ENV !== "production";
 

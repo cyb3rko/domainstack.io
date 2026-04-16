@@ -2,7 +2,6 @@ import type { TrackedDomainWithDetails } from "@domainstack/types";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { DashboardGridCard } from "@/components/dashboard/dashboard-grid-card";
-import { GridUpgradeCard } from "@/components/dashboard/grid-upgrade-card";
 
 type DashboardGridProps = {
   domains: TrackedDomainWithDetails[];
@@ -53,15 +52,6 @@ export function DashboardGrid({ domains }: DashboardGridProps) {
             <DashboardGridCard domain={domain} />
           </motion.div>
         ))}
-
-        {/* Free-tier CTA: treated as just another (last) grid item */}
-        <motion.div
-          key="upgrade-cta"
-          className="h-full"
-          {...getItemMotionProps(domains.length)}
-        >
-          <GridUpgradeCard />
-        </motion.div>
       </AnimatePresence>
     </div>
   );

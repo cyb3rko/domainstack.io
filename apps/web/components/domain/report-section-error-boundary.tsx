@@ -1,6 +1,5 @@
 "use client";
 
-import { analytics } from "@domainstack/analytics/client";
 import { Button } from "@domainstack/ui/button";
 import {
   Empty,
@@ -56,22 +55,11 @@ function SectionErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
  * Catches rendering errors and provides a fallback UI without crashing the entire page.
  * Integrates with React Query to reset cached errors on retry.
  */
-export function SectionErrorBoundary({ children, sectionName }: Props) {
+export function SectionErrorBoundary({ children }: Props) {
   const { reset } = useQueryErrorResetBoundary();
 
   return (
-    <ErrorBoundary
-      FallbackComponent={SectionErrorFallback}
-      onReset={reset}
-      onError={(error, errorInfo) => {
-        if (error instanceof Error) {
-          analytics.trackException(error, {
-            section: sectionName,
-            componentStack: errorInfo.componentStack,
-          });
-        }
-      }}
-    >
+    <ErrorBoundary FallbackComponent={SectionErrorFallback} onReset={reset}>
       {children}
     </ErrorBoundary>
   );

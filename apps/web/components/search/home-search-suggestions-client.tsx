@@ -1,6 +1,5 @@
 "use client";
 
-import { useAnalytics } from "@domainstack/analytics/client";
 import { MAX_HISTORY_ITEMS } from "@domainstack/constants";
 import { Button } from "@domainstack/ui/button";
 import { ScrollArea } from "@domainstack/ui/scroll-area";
@@ -30,7 +29,6 @@ export function HomeSearchSuggestionsClient({
   className,
   max = MAX_HISTORY_ITEMS,
 }: HomeSearchSuggestionsClientProps) {
-  const analytics = useAnalytics();
   const setPendingDomain = useSetAtom(pendingDomainAtom);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -54,20 +52,14 @@ export function HomeSearchSuggestionsClient({
 
   const handleClick = useCallback(
     (domain: string) => {
-      analytics.track("search_suggestion_clicked", {
-        domain,
-        source: "suggestion",
-      });
       // Set pending domain for SearchClient to pick up and navigate
       setPendingDomain(domain);
     },
-    [analytics, setPendingDomain],
+    [setPendingDomain],
   );
 
   const handleClearHistory = useCallback(() => {
     clearHistory();
-    analytics.track("search_history_cleared");
-
     // Scroll back to the left with smooth animation
     if (
       scrollContainerRef.current &&
@@ -78,7 +70,7 @@ export function HomeSearchSuggestionsClient({
         behavior: "smooth",
       });
     }
-  }, [analytics, clearHistory]);
+  }, [clearHistory]);
 
   return (
     <ScrollArea

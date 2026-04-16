@@ -1,4 +1,3 @@
-import { analytics } from "@domainstack/analytics/server";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { DomainReportClient } from "@/components/domain/report-client";
@@ -65,9 +64,6 @@ export default async function DomainPage({
   if (registrable !== decoded) {
     redirect(`/${encodeURIComponent(registrable)}`);
   }
-
-  // Track server-side page view
-  analytics.track("report_viewed", { domain: registrable });
 
   return <DomainReportClient domain={registrable} />;
 }

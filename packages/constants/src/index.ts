@@ -11,4 +11,5 @@ export * from "./email";
 export * from "./gdpr";
 export * from "./http-headers";
 export * from "./primitives";
+export * from "./single-user";
 export * from "./ttl";
